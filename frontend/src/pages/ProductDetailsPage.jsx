@@ -62,17 +62,28 @@ export default function ProductDetailsPage() {
         id: product.category?.slug || '',
       };
 
-  const pageDescription = (
+  const categoryName = category?.name || 'Furniture';
+
+  const rawDescription =
     product.description ||
-    `Explore ${product.name} at Manglam Furniture. Discover furniture details, materials and pricing.`
-  )
+    `Explore ${product.name} at Manglam Furniture, a furniture showroom in Jaipur. Contact us for product details and enquiries.`;
+
+  const locationDescription =
+    /jaipur/i.test(rawDescription)
+      ? rawDescription
+      : `${rawDescription} Explore this furniture at Manglam Furniture, Jaipur.`;
+
+  const pageDescription = locationDescription
     .replace(/\s+/g, ' ')
     .slice(0, 160);
+
+  const pageTitle = `${product.name} in Jaipur | Manglam Furniture`;
 
   const canonicalUrl = `https://www.manglamfurniture.co.in/products/${product.id}`;
 
   const productImage =
     product.images?.[0]?.src ||
+    product.images?.[0]?.url ||
     product.image ||
     '/images/living-room.webp';
 
@@ -87,7 +98,7 @@ export default function ProductDetailsPage() {
     description: pageDescription,
     image: absoluteImage,
     sku: product.id,
-    category: category.name,
+    category: categoryName,
     ...(product.material &&
       product.material !== 'Not specified' && {
         material: product.material,
@@ -96,13 +107,6 @@ export default function ProductDetailsPage() {
       product.color !== 'Not specified' && {
         color: product.color,
       }),
-    ...(!preview && {
-      offers: {
-        '@type': 'Offer',
-        priceCurrency: 'INR',
-        price: product.price,
-      },
-    }),
   };
 
   const related = preview
@@ -119,37 +123,37 @@ export default function ProductDetailsPage() {
   return (
     <>
       <Helmet>
-        <title>{product.name} | Manglam Furniture</title>
+        <title>{pageTitle}</title>
         <meta name="description" content={pageDescription} />
+        <meta
+          name="robots"
+          content={preview ? 'noindex,follow' : 'index,follow'}
+        />
         <link rel="canonical" href={canonicalUrl} />
 
         <meta property="og:type" content="product" />
-        <meta
-          property="og:title"
-          content={`${product.name} | Manglam Furniture`}
-        />
+        <meta property="og:title" content={pageTitle} />
         <meta property="og:description" content={pageDescription} />
         <meta property="og:url" content={canonicalUrl} />
         <meta property="og:image" content={absoluteImage} />
 
         <meta name="twitter:card" content="summary_large_image" />
-        <meta
-          name="twitter:title"
-          content={`${product.name} | Manglam Furniture`}
-        />
+        <meta name="twitter:title" content={pageTitle} />
         <meta name="twitter:description" content={pageDescription} />
         <meta name="twitter:image" content={absoluteImage} />
 
-        <script type="application/ld+json">
-          {JSON.stringify(productSchema)}
-        </script>
+        {!preview && (
+          <script type="application/ld+json">
+            {JSON.stringify(productSchema)}
+          </script>
+        )}
       </Helmet>
 
       <div className="container-shell">
         <Breadcrumbs
           items={[
             { label: 'Collection', to: '/shop' },
-            { label: category.name, to: `/shop?category=${category.id}` },
+            { label: categoryName, to: `/shop?category=${category.id}` },
             { label: product.name },
           ]}
         />
@@ -162,7 +166,7 @@ export default function ProductDetailsPage() {
               to={`/shop?category=${category.id}`}
               className="eyebrow inline-flex min-h-8 items-center gap-2 text-bark"
             >
-              {category.name}
+              {categoryName}
               <ArrowUpRight size={13} />
             </Link>
 
@@ -217,8 +221,9 @@ export default function ProductDetailsPage() {
             </dl>
 
             <p className="mt-6 text-xs leading-6 text-bark">
-              Imagining this in your home? View our contact details to learn
-              how to get in touch once showroom information is available.
+              Interested in this furniture? Contact Manglam Furniture in
+              Jhotwara, Jaipur, to enquire about this piece and confirm its
+              current specifications, price and availability.
             </p>
 
             <Link
@@ -244,7 +249,7 @@ export default function ProductDetailsPage() {
                 Explore similar details
               </h2>
               <div className="flex flex-wrap gap-2">
-                {product.tags.map((tag) => (
+                {(product.tags || []).map((tag) => (
                   <Link
                     key={tag}
                     to={`/${preview ? 'search' : 'shop'}?q=${encodeURIComponent(tag)}`}
