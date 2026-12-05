@@ -46,7 +46,6 @@ export default function HomePage() {
     const controller = new AbortController();
     setProductState({ loading: true, products: [], error: '' });
 
-    // The backend has no featured flag, so the edit is the four newest active products.
     getProducts({ sort: 'newest', page: 1, limit: 4 }, { signal: controller.signal })
       .then(({ products }) => {
         if (controller.signal.aborted) return;
@@ -79,32 +78,32 @@ export default function HomePage() {
   return (
     <>
       <Helmet>
-        <title>Thoughtful Furniture for Everyday Living | Manglam Furniture</title>
+        <title>Furniture Shop in Jaipur | Manglam Furniture</title>
         <meta
           name="description"
-          content="Explore Manglam Furniture for thoughtfully selected sofas, chairs and elegant furniture. Discover warm textures, timeless designs and pieces that make your house feel like home."
+          content="Looking for the best furniture shop in Jaipur? Visit Manglam Furniture in Jhotwara for sofas, beds, dining furniture, chairs and more. Explore our collection and visit our showroom."
         />
         <link rel="canonical" href="https://www.manglamfurniture.co.in/" />
 
         <meta property="og:type" content="website" />
         <meta
           property="og:title"
-          content="Manglam Furniture | Thoughtful Furniture for Everyday Living"
+          content="Manglam Furniture | Furniture Shop in Jaipur"
         />
         <meta
           property="og:description"
-          content="Discover thoughtfully selected furniture, warm textures and timeless designs at Manglam Furniture."
+          content="Explore sofas, beds, dining furniture and more at Manglam Furniture, Jhotwara, Jaipur."
         />
         <meta property="og:url" content="https://www.manglamfurniture.co.in/" />
 
         <meta name="twitter:card" content="summary_large_image" />
         <meta
           name="twitter:title"
-          content="Manglam Furniture | Thoughtful Furniture for Everyday Living"
+          content="Manglam Furniture | Furniture Shop in Jaipur"
         />
         <meta
           name="twitter:description"
-          content="Discover thoughtfully selected furniture, warm textures and timeless designs at Manglam Furniture."
+          content="Discover furniture for your home at Manglam Furniture, Jhotwara, Jaipur."
         />
       </Helmet>
 
@@ -129,10 +128,11 @@ export default function HomePage() {
           <h1 id="home-hero-title" className="hero-title max-w-[620px]">
             Beautiful furniture.
             <br />
-            Even better <span className="italic text-[#e9c9a8]">living.</span>
+            Made for <span className="italic text-[#e9c9a8]">your home.</span>
           </h1>
           <p className="mt-5 max-w-[350px] text-sm leading-7 text-white/95 sm:max-w-[390px]">
-            Warm textures. Timeless forms. Thoughtful pieces that make your space feel like you.
+            Explore sofas, beds, dining furniture and more at Manglam Furniture,
+            your furniture showroom in Jhotwara, Jaipur.
           </p>
           <Link to="/shop" className="btn-light mt-6 sm:mt-7">
             Explore collection
@@ -197,7 +197,9 @@ export default function HomePage() {
               role="alert"
               className="rounded-sm border border-sand bg-cream/50 px-6 py-10 text-center"
             >
-              <h3 className="font-display text-3xl text-walnut">Unable to load the collection.</h3>
+              <h3 className="font-display text-3xl text-walnut">
+                Unable to load the collection.
+              </h3>
               <p className="mx-auto mt-3 max-w-sm text-sm leading-7 text-bark">
                 {productState.error}
               </p>
@@ -279,6 +281,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
       <VisitBanner />
     </>
   );
