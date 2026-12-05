@@ -49,11 +49,11 @@ export default function CollectionPage({ searchMode = false }) {
 
   const pageTitle = searchMode
     ? query ? `Search: ${query}` : 'Search furniture'
-    : 'Our collection';
+    : 'Furniture Collection in Jaipur';
 
   const pageDescription = searchMode
-    ? 'Search furniture at Manglam Furniture. Explore sofas, chairs and thoughtfully selected furniture for your home.'
-    : 'Explore the Manglam Furniture collection. Discover thoughtfully selected sofas, chairs and elegant furniture for your home.';
+    ? 'Search furniture at Manglam Furniture. Explore sofas, beds, chairs, dining furniture and more for your home.'
+    : 'Looking for a furniture collection in Jaipur? Explore sofas, beds, dining tables, chairs and wooden furniture at Manglam Furniture, Jhotwara. Visit our furniture showroom in Jaipur.';
 
   const canonicalUrl = searchMode
     ? 'https://www.manglamfurniture.co.in/search'
@@ -79,6 +79,7 @@ export default function CollectionPage({ searchMode = false }) {
       <Helmet>
         <title>{pageTitle} | Manglam Furniture</title>
         <meta name="description" content={pageDescription} />
+        <meta name="robots" content={searchMode ? 'noindex,follow' : 'index,follow'} />
         <link rel="canonical" href={canonicalUrl} />
 
         <meta property="og:type" content="website" />
@@ -99,12 +100,12 @@ export default function CollectionPage({ searchMode = false }) {
               {searchMode ? 'Something beautiful is waiting' : 'Thoughtfully chosen for your home'}
             </p>
             <h1 className="page-title">
-              {searchMode ? 'Find your kind of beautiful.' : 'A piece for every story.'}
+              {searchMode ? 'Find your kind of beautiful.' : 'Furniture for every story.'}
             </h1>
             <p className="mx-auto mt-4 max-w-lg text-sm leading-7 text-bark">
               {searchMode
                 ? 'Search product names, descriptions, or tags, then narrow results by category.'
-                : 'From the first coffee to the last conversation. Discover furniture for the moments in between.'}
+                : 'Explore sofas, beds, dining furniture, chairs and more at Manglam Furniture, your furniture showroom in Jhotwara, Jaipur.'}
             </p>
           </div>
         </div>
