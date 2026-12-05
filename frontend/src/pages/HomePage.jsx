@@ -1,6 +1,8 @@
+
 import { ArrowUpRight, Armchair, Leaf, Ruler, ScanSearch } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import CategoryCard from '../components/CategoryCard';
 import ProductCard from '../components/ProductCard';
 import SectionHeading from '../components/SectionHeading';
@@ -35,7 +37,8 @@ const values = [
 ];
 
 export default function HomePage() {
-  usePageTitle('Furniture for a beautiful everyday');
+  usePageTitle('Manglam Furniture | Thoughtful Furniture for Everyday Living');
+
   const [attempt, setAttempt] = useState(0);
   const [productState, setProductState] = useState({ loading: true, products: [], error: '' });
 
@@ -75,6 +78,36 @@ export default function HomePage() {
 
   return (
     <>
+      <Helmet>
+        <title>Manglam Furniture | Thoughtful Furniture for Everyday Living</title>
+        <meta
+          name="description"
+          content="Explore Manglam Furniture for thoughtfully selected sofas, chairs and elegant furniture. Discover warm textures, timeless designs and pieces that make your house feel like home."
+        />
+        <link rel="canonical" href="https://www.manglamfurniture.co.in/" />
+
+        <meta property="og:type" content="website" />
+        <meta
+          property="og:title"
+          content="Manglam Furniture | Thoughtful Furniture for Everyday Living"
+        />
+        <meta
+          property="og:description"
+          content="Discover thoughtfully selected furniture, warm textures and timeless designs at Manglam Furniture."
+        />
+        <meta property="og:url" content="https://www.manglamfurniture.co.in/" />
+
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta
+          name="twitter:title"
+          content="Manglam Furniture | Thoughtful Furniture for Everyday Living"
+        />
+        <meta
+          name="twitter:description"
+          content="Discover thoughtfully selected furniture, warm textures and timeless designs at Manglam Furniture."
+        />
+      </Helmet>
+
       <section
         className="relative isolate flex min-h-[480px] items-center overflow-hidden bg-walnut text-white sm:min-h-[510px] lg:min-h-[560px]"
         aria-labelledby="home-hero-title"
