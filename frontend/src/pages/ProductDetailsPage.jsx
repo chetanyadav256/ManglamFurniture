@@ -1,4 +1,6 @@
+
 import { Link, useParams } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { ArrowUpRight, Info, MapPin, Ruler } from 'lucide-react';
 import Breadcrumbs from '../components/Breadcrumbs';
 import ProductGallery from '../components/ProductGallery';
@@ -12,34 +14,137 @@ import NotFoundPage from './NotFoundPage';
 
 export default function ProductDetailsPage() {
   const { productId } = useParams();
-  // Keep known legacy preview links from the unchanged Home/Search pages.
-  // MongoDB IDs never fall back to mock data on errors or missing records.
+
   const preview = products.find((item) => item.id === productId);
   const detail = useProductDetails(productId, !preview);
   const product = preview || detail.product;
-  usePageTitle(product?.name || (detail.loading ? 'Loading furniture' : detail.missing ? 'Product not found' : 'Product unavailable'));
-  if (!preview && detail.missing) return <NotFoundPage productMissing />;
-  if (!product) return (
-    <div className="container-shell section-space">
-      <div role={detail.loading ? 'status' : 'alert'} className="rounded-sm border border-sand bg-cream/50 px-6 py-16 text-center">
-        <h1 className="page-title">{detail.loading ? 'Loading furniture…' : 'Unable to load this piece.'}</h1>
-        {!detail.loading && <>
-          <p className="mx-auto mt-3 max-w-sm text-sm leading-7 text-bark">{detail.error}</p>
-          <button className="btn-primary mt-6" onClick={detail.retry}>Try again</button>
-        </>}
-      </div>
-    </div>
+
+  usePageTitle(
+    product?.name ||
+      (detail.loading
+        ? 'Loading furniture'
+        : detail.missing
+          ? 'Product not found'
+          : 'Product unavailable')
   );
-  const category = preview ? getCategory(product.category) : { name: product.category?.name || 'Furniture', id: product.category?.slug || '' };
-  const related = preview ? products
-    .filter((item) => item.id !== product.id)
-    .sort(
-      (a, b) => Number(b.category === product.category) - Number(a.category === product.category),
-    )
-    .slice(0, 4) : detail.related || [];
+
+  if (!preview && detail.missing) return <NotFoundPage productMissing />;
+
+  if (!product) {
+    return (
+      <div className="container-shell section-space">
+        <div
+          role={detail.loading ? 'status' : 'alert'}
+          className="rounded-sm border border-sand bg-cream/50 px-6 py-16 text-center"
+        >
+          <h1 className="page-title">
+            {detail.loading ? 'Loading furniture…' : 'Unable to load this piece.'}
+          </h1>
+          {!detail.loading && (
+            <>
+              <p className="mx-auto mt-3 max-w-sm text-sm leading-7 text-bark">
+                {detail.error}
+              </p>
+              <button className="btn-primary mt-6" onClick={detail.retry}>
+                Try again
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  const category = preview
+    ? getCategory(product.category)
+    : {
+        name: product.category?.name || 'Furniture',
+        id: product.category?.slug || '',
+      };
+
+  const pageDescription = (
+    product.description ||
+    `Explore ${product.name} at Manglam Furniture. Discover furniture details, materials and pricing.`
+  )
+    .replace(/\s+/g, ' ')
+    .slice(0, 160);
+
+  const canonicalUrl = `https://www.manglamfurniture.co.in/products/${product.id}`;
+
+  const productImage =
+    product.images?.[0]?.src ||
+    product.image ||
+    '/images/living-room.webp';
+
+  const absoluteImage = productImage.startsWith('http')
+    ? productImage
+    : `https://www.manglamfurniture.co.in${productImage}`;
+
+  const productSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.name,
+    description: pageDescription,
+    image: absoluteImage,
+    sku: product.id,
+    category: category.name,
+    ...(product.material &&
+      product.material !== 'Not specified' && {
+        material: product.material,
+      }),
+    ...(product.color &&
+      product.color !== 'Not specified' && {
+        color: product.color,
+      }),
+    ...(!preview && {
+      offers: {
+        '@type': 'Offer',
+        priceCurrency: 'INR',
+        price: product.price,
+      },
+    }),
+  };
+
+  const related = preview
+    ? products
+        .filter((item) => item.id !== product.id)
+        .sort(
+          (a, b) =>
+            Number(b.category === product.category) -
+            Number(a.category === product.category)
+        )
+        .slice(0, 4)
+    : detail.related || [];
 
   return (
     <>
+      <Helmet>
+        <title>{product.name} | Manglam Furniture</title>
+        <meta name="description" content={pageDescription} />
+        <link rel="canonical" href={canonicalUrl} />
+
+        <meta property="og:type" content="product" />
+        <meta
+          property="og:title"
+          content={`${product.name} | Manglam Furniture`}
+        />
+        <meta property="og:description" content={pageDescription} />
+        <meta property="og:url" content={canonicalUrl} />
+        <meta property="og:image" content={absoluteImage} />
+
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta
+          name="twitter:title"
+          content={`${product.name} | Manglam Furniture`}
+        />
+        <meta name="twitter:description" content={pageDescription} />
+        <meta name="twitter:image" content={absoluteImage} />
+
+        <script type="application/ld+json">
+          {JSON.stringify(productSchema)}
+        </script>
+      </Helmet>
+
       <div className="container-shell">
         <Breadcrumbs
           items={[
@@ -48,8 +153,10 @@ export default function ProductDetailsPage() {
             { label: product.name },
           ]}
         />
+
         <section className="grid items-start gap-8 pb-14 pt-2 md:grid-cols-2 lg:gap-16 lg:pb-20">
           <ProductGallery key={product.id} product={product} />
+
           <div className="lg:pt-5">
             <Link
               to={`/shop?category=${category.id}`}
@@ -58,12 +165,24 @@ export default function ProductDetailsPage() {
               {category.name}
               <ArrowUpRight size={13} />
             </Link>
+
             <h1 className="page-title mt-3">{product.name}</h1>
+
             <div className="mt-5 flex items-baseline gap-3">
-              <p className="text-2xl text-walnut">{formatPrice(product.price)}</p>
-              {preview && <span className="text-[10px] text-bark">Illustrative price</span>}
+              <p className="text-2xl text-walnut">
+                {formatPrice(product.price)}
+              </p>
+              {preview && (
+                <span className="text-[10px] text-bark">
+                  Illustrative price
+                </span>
+              )}
             </div>
-            <p className="mt-6 text-sm leading-8 text-bark">{product.description}</p>
+
+            <p className="mt-6 text-sm leading-8 text-bark">
+              {product.description}
+            </p>
+
             <dl className="mt-7 grid grid-cols-2 gap-x-5 gap-y-6 border-y border-sand py-6">
               <div>
                 <dt className="eyebrow mb-2 text-bark">Material</dt>
@@ -71,29 +190,37 @@ export default function ProductDetailsPage() {
                   {[product.material, product.wood].filter(Boolean).join(' · ')}
                 </dd>
               </div>
+
               <div>
                 <dt className="eyebrow mb-2 text-bark">Colour</dt>
                 <dd className="flex items-center gap-2 text-xs leading-6">
-                  {product.colorHex && <span
-                    className="size-4 shrink-0 rounded-full border border-black/10"
-                    style={{ backgroundColor: product.colorHex }}
-                    aria-hidden="true"
-                  />}
+                  {product.colorHex && (
+                    <span
+                      className="size-4 shrink-0 rounded-full border border-black/10"
+                      style={{ backgroundColor: product.colorHex }}
+                      aria-hidden="true"
+                    />
+                  )}
                   {product.color}
                 </dd>
               </div>
-              {product.dimensions && <div className="col-span-2">
-                <dt className="eyebrow mb-2 flex items-center gap-2 text-bark">
-                  <Ruler size={14} />
-                  Dimensions (W × D × H)
-                </dt>
-                <dd className="text-xs">{product.dimensions}</dd>
-              </div>}
+
+              {product.dimensions && (
+                <div className="col-span-2">
+                  <dt className="eyebrow mb-2 flex items-center gap-2 text-bark">
+                    <Ruler size={14} />
+                    Dimensions (W × D × H)
+                  </dt>
+                  <dd className="text-xs">{product.dimensions}</dd>
+                </div>
+              )}
             </dl>
+
             <p className="mt-6 text-xs leading-6 text-bark">
-              Imagining this in your home? View our contact details to learn how to get in touch
-              once showroom information is available.
+              Imagining this in your home? View our contact details to learn
+              how to get in touch once showroom information is available.
             </p>
+
             <Link
               to={`/contact?product=${product.id}`}
               className="btn-primary mt-5 w-full sm:w-auto"
@@ -102,14 +229,20 @@ export default function ProductDetailsPage() {
               Enquire about this piece
               <ArrowUpRight size={16} />
             </Link>
+
             <div className="mt-6 flex items-start gap-2.5 rounded-sm bg-cream p-4 text-[10px] leading-6 text-bark">
               <Info size={15} className="mt-1 shrink-0" />
               <p>
-                {preview ? 'This is a sample product. Images, materials, dimensions, colours, and prices are illustrative, and do not confirm current stock or availability.' : 'Contact the showroom to confirm current specifications, prices, and availability.'}
+                {preview
+                  ? 'This is a sample product. Images, materials, dimensions, colours, and prices are illustrative, and do not confirm current stock or availability.'
+                  : 'Contact the showroom to confirm current specifications, prices, and availability.'}
               </p>
             </div>
+
             <div className="mt-7">
-              <h2 className="eyebrow mb-3 text-bark">Explore similar details</h2>
+              <h2 className="eyebrow mb-3 text-bark">
+                Explore similar details
+              </h2>
               <div className="flex flex-wrap gap-2">
                 {product.tags.map((tag) => (
                   <Link
@@ -126,6 +259,7 @@ export default function ProductDetailsPage() {
           </div>
         </section>
       </div>
+
       <section className="border-t border-sand">
         <div className="container-shell section-space">
           <SectionHeading
@@ -134,16 +268,25 @@ export default function ProductDetailsPage() {
             link="View all furniture"
             to="/shop"
           />
+
           <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-6 lg:grid-cols-4">
             {related.map((item) => (
               <ProductCard key={item.id} product={item} />
             ))}
           </div>
-          {!preview && !related.length && <p role="status" className="mt-3 text-sm leading-7 text-bark">
-            {detail.relatedLoading ? 'Loading related furniture…' : detail.relatedError ? 'Related furniture is unavailable right now. Browse the collection using the link above.' : 'Explore the collection for more furniture.'}
-          </p>}
+
+          {!preview && !related.length && (
+            <p role="status" className="mt-3 text-sm leading-7 text-bark">
+              {detail.relatedLoading
+                ? 'Loading related furniture…'
+                : detail.relatedError
+                  ? 'Related furniture is unavailable right now. Browse the collection using the link above.'
+                  : 'Explore the collection for more furniture.'}
+            </p>
+          )}
         </div>
       </section>
+
       <VisitBanner />
     </>
   );
