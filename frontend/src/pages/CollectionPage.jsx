@@ -1,5 +1,7 @@
+
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { ArrowRight, Search, SearchX, SlidersHorizontal, X } from 'lucide-react';
 import Breadcrumbs from '../components/Breadcrumbs';
 import CategoryCard from '../components/CategoryCard';
@@ -14,6 +16,7 @@ import useShopCatalog from '../hooks/useShopCatalog';
 export default function CollectionPage({ searchMode = false }) {
   const [params, setParams] = useSearchParams();
   const [drawerOpen, setDrawerOpen] = useState(false);
+
   useEffect(() => {
     const closeDesktopDrawer = () => {
       if (window.innerWidth >= 1024) setDrawerOpen(false);
@@ -21,7 +24,9 @@ export default function CollectionPage({ searchMode = false }) {
     window.addEventListener('resize', closeDesktopDrawer);
     return () => window.removeEventListener('resize', closeDesktopDrawer);
   }, []);
+
   const query = params.get('q') || '';
+
   const filters = {
     query,
     category: params.get('category') || '',
@@ -33,6 +38,7 @@ export default function CollectionPage({ searchMode = false }) {
       ? params.get('sort')
       : 'featured',
   };
+
   const shop = useShopCatalog(filters, true);
   const categories = shop.categories;
   const selectedCategory = categories.find((category) => category.id === filters.category);
@@ -40,11 +46,22 @@ export default function CollectionPage({ searchMode = false }) {
   const error = shop.error;
   const results = loading || error ? [] : shop.results;
   const filterCount = [filters.category, filters.material, filters.price].filter(Boolean).length;
-  usePageTitle(searchMode ? (query ? `Search: ${query}` : 'Search furniture') : 'Our collection');
+
+  const pageTitle = searchMode
+    ? query ? `Search: ${query}` : 'Search furniture'
+    : 'Our collection';
+
+  const pageDescription = searchMode
+    ? 'Search furniture at Manglam Furniture. Explore sofas, chairs and thoughtfully selected furniture for your home.'
+    : 'Explore the Manglam Furniture collection. Discover thoughtfully selected sofas, chairs and elegant furniture for your home.';
+
+  const canonicalUrl = searchMode
+    ? 'https://www.manglamfurniture.co.in/search'
+    : 'https://www.manglamfurniture.co.in/shop';
+
+  usePageTitle(pageTitle);
 
   function update(key, value, replace = false) {
-    // BrowserRouter updates the address before its React transition commits.
-    // Reading that address lets rapid filter changes compose without losing one.
     const next = new URLSearchParams(window.location.search);
     if (value) next.set(key, value);
     else next.delete(key);
@@ -59,6 +76,21 @@ export default function CollectionPage({ searchMode = false }) {
 
   return (
     <>
+      <Helmet>
+        <title>{pageTitle} | Manglam Furniture</title>
+        <meta name="description" content={pageDescription} />
+        <link rel="canonical" href={canonicalUrl} />
+
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content={`${pageTitle} | Manglam Furniture`} />
+        <meta property="og:description" content={pageDescription} />
+        <meta property="og:url" content={canonicalUrl} />
+
+        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:title" content={`${pageTitle} | Manglam Furniture`} />
+        <meta name="twitter:description" content={pageDescription} />
+      </Helmet>
+
       <section className="bg-cream">
         <div className="container-shell">
           <Breadcrumbs items={[{ label: searchMode ? 'Search' : 'Our collection' }]} />
@@ -347,6 +379,7 @@ export default function CollectionPage({ searchMode = false }) {
           </div>
         </div>
       </Modal>
+
       <VisitBanner />
     </>
   );
