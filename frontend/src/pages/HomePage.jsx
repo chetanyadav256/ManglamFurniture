@@ -37,7 +37,7 @@ const values = [
 ];
 
 export default function HomePage() {
-  usePageTitle('Manglam Furniture | Thoughtful Furniture for Everyday Living');
+  usePageTitle('Thoughtful Furniture for Everyday Living');
 
   const [attempt, setAttempt] = useState(0);
   const [productState, setProductState] = useState({ loading: true, products: [], error: '' });
@@ -79,7 +79,7 @@ export default function HomePage() {
   return (
     <>
       <Helmet>
-        <title>Manglam Furniture | Thoughtful Furniture for Everyday Living</title>
+        <title>Thoughtful Furniture for Everyday Living | Manglam Furniture</title>
         <meta
           name="description"
           content="Explore Manglam Furniture for thoughtfully selected sofas, chairs and elegant furniture. Discover warm textures, timeless designs and pieces that make your house feel like home."
