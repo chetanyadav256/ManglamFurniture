@@ -1,15 +1,37 @@
 
+<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+
   <url>
     <loc>https://www.manglamfurniture.co.in/</loc>
   </url>
+
   <url>
     <loc>https://www.manglamfurniture.co.in/shop</loc>
   </url>
+
   <url>
     <loc>https://www.manglamfurniture.co.in/about</loc>
   </url>
+
   <url>
     <loc>https://www.manglamfurniture.co.in/contact</loc>
   </url>
+
+  <url>
+    <loc>https://www.manglamfurniture.co.in/products/6acc7ba5d1447f91e4fea447</loc>
+  </url>
+
+  <url>
+    <loc>https://www.manglamfurniture.co.in/products/6acc7611d1447f91e4fea3af</loc>
+  </url>
+
+  <url>
+    <loc>https://www.manglamfurniture.co.in/products/6acbf5c2b7b04e8d08669ace</loc>
+  </url>
+
+  <url>
+    <loc>https://www.manglamfurniture.co.in/products/6acb490abeb6994fce4c4b9f</loc>
+  </url>
+
 </urlset>
