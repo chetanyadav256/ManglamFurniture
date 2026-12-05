@@ -1,5 +1,7 @@
+
 import { ArrowUpRight, Heart, Leaf, Shapes } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import Breadcrumbs from '../components/Breadcrumbs';
 import VisitBanner from '../components/VisitBanner';
 import { business } from '../data/site';
@@ -7,11 +9,43 @@ import usePageTitle from '../hooks/usePageTitle';
 
 export default function AboutPage() {
   usePageTitle('About us');
+
   return (
     <>
+      <Helmet>
+        <title>About Manglam Furniture</title>
+        <meta
+          name="description"
+          content="Discover the story and design philosophy behind Manglam Furniture. Explore our approach to everyday comfort, natural warmth, timeless furniture and personal living spaces."
+        />
+        <link
+          rel="canonical"
+          href="https://www.manglamfurniture.co.in/about"
+        />
+
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content="About Manglam Furniture" />
+        <meta
+          property="og:description"
+          content="Get to know Manglam Furniture and our design perspective on comfort, natural warmth and beautiful everyday living."
+        />
+        <meta
+          property="og:url"
+          content="https://www.manglamfurniture.co.in/about"
+        />
+
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="About Manglam Furniture" />
+        <meta
+          name="twitter:description"
+          content="Discover the story and design philosophy behind Manglam Furniture."
+        />
+      </Helmet>
+
       <div className="container-shell">
         <Breadcrumbs items={[{ label: 'About us' }]} />
       </div>
+
       <section className="relative isolate flex min-h-[380px] items-center bg-walnut text-white sm:min-h-[460px]">
         <img
           src="/images/interior.webp"
@@ -31,6 +65,7 @@ export default function AboutPage() {
           </h1>
         </div>
       </section>
+
       <section className="container-shell section-space">
         <div className="grid items-start gap-8 md:grid-cols-[.8fr_1.2fr] lg:gap-24">
           <div>
@@ -59,6 +94,7 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+
       <section className="bg-cream">
         <div className="container-shell section-space grid items-center gap-10 md:grid-cols-2 lg:gap-20">
           <img
@@ -93,6 +129,7 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+
       <section className="container-shell section-space">
         <div className="mb-12 text-center">
           <p className="eyebrow mb-4 text-bark">Our design perspective</p>
@@ -124,6 +161,7 @@ export default function AboutPage() {
           ))}
         </div>
       </section>
+
       <VisitBanner />
     </>
   );
