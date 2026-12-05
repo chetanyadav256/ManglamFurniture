@@ -1,5 +1,7 @@
+
 import { ArrowUpRight, Camera, Mail, MapPin, Phone } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import Breadcrumbs from '../components/Breadcrumbs';
 import { business } from '../data/site';
 import { products } from '../data/catalog';
@@ -7,10 +9,33 @@ import usePageTitle from '../hooks/usePageTitle';
 
 export default function ContactPage() {
   usePageTitle('Visit & contact');
+
   const [params] = useSearchParams();
   const product = products.find((item) => item.id === params.get('product'));
+
+  const pageTitle = 'Visit & Contact | Manglam Furniture';
+  const pageDescription =
+    'Contact Manglam Furniture to enquire about furniture, find our showroom location, get directions and connect with our team.';
+
+  const canonicalUrl = 'https://www.manglamfurniture.co.in/contact';
+
   return (
     <>
+      <Helmet>
+        <title>{pageTitle}</title>
+        <meta name="description" content={pageDescription} />
+        <link rel="canonical" href={canonicalUrl} />
+
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content={pageTitle} />
+        <meta property="og:description" content={pageDescription} />
+        <meta property="og:url" content={canonicalUrl} />
+
+        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:title" content={pageTitle} />
+        <meta name="twitter:description" content={pageDescription} />
+      </Helmet>
+
       <section className="bg-cream">
         <div className="container-shell">
           <Breadcrumbs items={[{ label: 'Contact' }]} />
@@ -24,6 +49,7 @@ export default function ContactPage() {
           </div>
         </div>
       </section>
+
       <section className="container-shell section-space">
         {product && (
           <div className="mb-9 flex items-center gap-4 rounded-sm border border-sand bg-cream p-4 sm:p-5">
@@ -46,6 +72,7 @@ export default function ContactPage() {
             </div>
           </div>
         )}
+
         <div className="grid items-start gap-12 md:grid-cols-2 lg:gap-20">
           <div>
             <p className="eyebrow mb-4 text-bark">Visit Manglam Furniture</p>
@@ -54,6 +81,7 @@ export default function ContactPage() {
               <br />
               Feel at home.
             </h2>
+
             <div className="mt-8 space-y-7">
               <a
                 href={business.mapsUrl}
@@ -70,6 +98,7 @@ export default function ContactPage() {
                   </p>
                 </div>
               </a>
+
               <div className="flex gap-4 border-b border-sand pb-6">
                 <Phone size={21} strokeWidth={1.4} className="mt-1 shrink-0 text-walnut" />
                 <div>
@@ -87,6 +116,7 @@ export default function ContactPage() {
                   </div>
                 </div>
               </div>
+
               <div className="flex gap-4">
                 <Camera size={22} strokeWidth={1.4} className="mt-1 shrink-0 text-walnut" />
                 <div>
@@ -101,6 +131,7 @@ export default function ContactPage() {
                   </a>
                 </div>
               </div>
+
               {business.email && (
                 <div className="flex gap-4">
                   <Mail size={22} strokeWidth={1.4} className="mt-1 shrink-0" />
@@ -114,6 +145,7 @@ export default function ContactPage() {
               )}
             </div>
           </div>
+
           <div>
             <img
               src="/images/living-room.webp"
@@ -146,6 +178,7 @@ export default function ContactPage() {
           </div>
         </div>
       </section>
+
       <section className="border-t border-sand">
         <div className="container-shell flex flex-col items-start justify-between gap-6 py-12 sm:flex-row sm:items-center">
           <div>
