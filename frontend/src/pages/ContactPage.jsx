@@ -8,14 +8,14 @@ import { products } from '../data/catalog';
 import usePageTitle from '../hooks/usePageTitle';
 
 export default function ContactPage() {
-  usePageTitle('Visit & contact');
+  usePageTitle('Furniture Showroom in Jaipur');
 
   const [params] = useSearchParams();
   const product = products.find((item) => item.id === params.get('product'));
 
-  const pageTitle = 'Visit & Contact | Manglam Furniture';
+  const pageTitle = 'Furniture Showroom in Jhotwara, Jaipur | Manglam Furniture';
   const pageDescription =
-    'Contact Manglam Furniture to enquire about furniture, find our showroom location, get directions and connect with our team.';
+    'Visit Manglam Furniture, a furniture showroom in Jhotwara, Jaipur. Explore sofas, beds, dining furniture, chairs and more. Find our address, contact numbers and Google Maps directions.';
 
   const canonicalUrl = 'https://www.manglamfurniture.co.in/contact';
 
@@ -24,6 +24,7 @@ export default function ContactPage() {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDescription} />
+        <meta name="robots" content="index,follow" />
         <link rel="canonical" href={canonicalUrl} />
 
         <meta property="og:type" content="website" />
@@ -40,11 +41,16 @@ export default function ContactPage() {
         <div className="container-shell">
           <Breadcrumbs items={[{ label: 'Contact' }]} />
           <div className="pb-12 pt-3 text-center sm:pb-16">
-            <p className="eyebrow mb-4 text-bark">Let’s make room for a conversation</p>
-            <h1 className="page-title">Your next chapter starts here.</h1>
+            <p className="eyebrow mb-4 text-bark">
+              Visit Manglam Furniture in Jaipur
+            </p>
+            <h1 className="page-title">
+              Your next chapter starts here.
+            </h1>
             <p className="mx-auto mt-5 max-w-lg text-sm leading-7 text-bark">
-              Have a piece in mind, or simply looking for inspiration?
-              <br className="hidden sm:block" /> Find our showroom and contact information below.
+              Looking for a furniture showroom in Jhotwara, Jaipur?
+              Visit Manglam Furniture, explore our collection and find
+              our showroom and contact information below.
             </p>
           </div>
         </div>
@@ -68,7 +74,9 @@ export default function ContactPage() {
               >
                 {product.name}
               </Link>
-              <p className="mt-1 text-[10px] text-bark">Mention this piece when contacting us.</p>
+              <p className="mt-1 text-[10px] text-bark">
+                Mention this piece when contacting us.
+              </p>
             </div>
           </div>
         )}
@@ -92,7 +100,7 @@ export default function ContactPage() {
               >
                 <MapPin size={22} strokeWidth={1.4} className="mt-1 shrink-0 text-walnut" />
                 <div>
-                  <h3 className="mb-2 text-sm font-medium">Our showroom</h3>
+                  <h3 className="mb-2 text-sm font-medium">Our showroom in Jhotwara, Jaipur</h3>
                   <p className="whitespace-pre-line text-sm leading-7 text-bark">
                     {business.address}
                   </p>
@@ -159,7 +167,8 @@ export default function ContactPage() {
               <p className="eyebrow mb-3 text-bark">Find your way to us</p>
               <h3 className="font-display text-3xl text-walnut">We’ll save you a seat.</h3>
               <p className="mt-3 text-sm leading-7 text-bark">
-                Open our showroom location in Google Maps to plan your route.
+                Visit our furniture showroom in Jhotwara, Jaipur.
+                Open our Google Maps location to plan your route.
               </p>
               <a
                 href={business.mapsUrl}
