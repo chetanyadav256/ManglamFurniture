@@ -8,7 +8,7 @@ import ProductCard from '../components/ProductCard';
 import SectionHeading from '../components/SectionHeading';
 import VisitBanner from '../components/VisitBanner';
 import { categories } from '../data/catalog';
-import { getHomepageLocalProducts } from '../data/localCatalogue';
+import { getHomepageLocalProducts, isUsableBackendProduct } from '../data/localCatalogue';
 import usePageTitle from '../hooks/usePageTitle';
 import { getProducts } from '../services/api';
 
@@ -48,19 +48,24 @@ export default function HomePage() {
     setProductState({ loading: true, products: [], error: '' });
 
     getProducts({ sort: 'newest', page: 1, limit: 4 }, { signal: controller.signal })
-      .then(({ products }) => {
+      .then(({ products } = {}) => {
         if (controller.signal.aborted) return;
+        const usableProducts = Array.isArray(products)
+          ? products.filter(isUsableBackendProduct)
+          : [];
         setProductState({
           loading: false,
           error: '',
-          products: products.map((product) => ({
-            id: product.id,
-            name: product.name,
-            price: product.price,
-            categoryName: product.category?.name || 'Furniture',
-            image: product.images?.[0]?.url || productImageFallback,
-            isSample: false,
-          })),
+          products: usableProducts.length
+            ? usableProducts.map((product) => ({
+                id: product.id,
+                name: product.name,
+                price: product.price,
+                categoryName: product.category?.name || 'Furniture',
+                image: product.images?.[0]?.url || productImageFallback,
+                isSample: false,
+              }))
+            : getHomepageLocalProducts(4),
         });
       })
       .catch(() => {

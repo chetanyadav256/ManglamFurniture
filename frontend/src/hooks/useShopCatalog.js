@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getCategories, getProducts } from '../services/api';
 import { categories as categoryArtwork } from '../data/catalog';
-import { localSofaProducts } from '../data/localCatalogue';
+import { isUsableBackendProduct, localSofaProducts } from '../data/localCatalogue';
 import { filterCatalogueProducts, isSofaCategory, isSofaQuery } from '../data/sofaCatalogue';
 
 // Existing catalog artwork, not a fabricated product image from sample data.
@@ -81,11 +81,15 @@ export default function useShopCatalog(filters, enabled) {
         do {
           const response = await getProducts({ ...JSON.parse(requestKey), page, limit: 100 }, { signal: controller.signal });
           if (controller.signal.aborted) return;
-          products.push(...response.products);
-          totalPages = response.pagination.totalPages;
+          if (Array.isArray(response?.products)) products.push(...response.products);
+          totalPages = Number(response?.pagination?.totalPages) || 1;
           page++;
         } while (page <= totalPages);
-        const unique = [...new Map(products.map((product) => [product.id, product])).values()];
+        const unique = [
+          ...new Map(
+            products.filter(isUsableBackendProduct).map((product) => [product.id, product]),
+          ).values(),
+        ];
         setProductState({ key: requestKey, error: '', data: unique.map((product) => ({
           ...product,
           category: product.category?.slug || '',
@@ -114,7 +118,7 @@ export default function useShopCatalog(filters, enabled) {
   const backendLoading = categoryState.loading || productState.key !== requestKey;
   const backendError = categoryState.error || (productState.key === requestKey ? productState.error : '');
 
-  if (!backendLoading && backendError && canFallbackToLocal) {
+  if (!backendLoading && canFallbackToLocal && (backendError || productState.data.length === 0)) {
     return {
       categories: categoryArtwork,
       results: sortLocalProducts(localSofaProducts, filters.sort),

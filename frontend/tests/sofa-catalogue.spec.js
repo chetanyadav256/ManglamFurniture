@@ -130,6 +130,7 @@ test('Shop page search and sofa category filters work locally when backend API i
   await expect(page.getByTestId('product-card')).toHaveCount(15);
 
   await search.fill('');
+  await expect(search).toHaveValue('');
   await page.getByRole('button', { name: '3 Seater Sofas' }).click();
   await expect(page.getByTestId('product-card')).toHaveCount(7);
   await page.getByRole('button', { name: '5 Seater Sofas' }).click();
@@ -159,4 +160,62 @@ test('clicking a sofa opens its product detail page without invented prices or d
     '/images/sofas/sofa-l-shaped-003.webp',
   );
   await expect(page.locator('main')).not.toContainText(/₹|NaN|Dimensions \(W × D × H\)/);
+});
+
+for (const [label, products] of [
+  ['empty', []],
+  ['unusable', [null, {}, { id: '', name: '   ' }]],
+]) {
+  test(`homepage shows local sofa images when backend returns ${label} products`, async ({
+    page,
+  }) => {
+    await page.route(/\/api\/products(\?|$)/, (route) =>
+      route.fulfill({
+        headers: { 'access-control-allow-origin': '*' },
+        json: { products, pagination: { total: 0, page: 1, limit: 4, totalPages: 0 } },
+      }),
+    );
+    await page.goto('/');
+    await expect(
+      page.getByText('Our furniture collection is taking shape. Please check back soon.'),
+    ).toHaveCount(0);
+    const cards = page.getByTestId('product-card');
+    await expect(cards).toHaveCount(4);
+    await expect(page.getByTestId('product-price')).toHaveCount(0);
+    const srcs = await cards.locator('img').evaluateAll((imgs) => imgs.map((img) => new URL(img.src).pathname));
+    expect(srcs.every((src) => src.startsWith('/images/sofas/'))).toBe(true);
+  });
+
+  test(`Shop page shows local sofa products when backend returns ${label} products`, async ({
+    page,
+  }) => {
+    await page.route(/\/api\/categories(\?|$)/, (route) =>
+      route.fulfill({
+        headers: { 'access-control-allow-origin': '*' },
+        json: { categories: [] },
+      }),
+    );
+    await page.route(/\/api\/products(\?|$)/, (route) =>
+      route.fulfill({
+        headers: { 'access-control-allow-origin': '*' },
+        json: { products, pagination: { total: 0, page: 1, limit: 100, totalPages: 0 } },
+      }),
+    );
+    await page.goto('/shop');
+    await expect(page.getByText('0 pieces to explore')).toHaveCount(0);
+    await expect(page.getByText('A little room to try again.')).toHaveCount(0);
+    const cards = page.getByTestId('product-card');
+    await expect(cards).toHaveCount(29);
+    await expect(page.getByTestId('product-price')).toHaveCount(0);
+    const srcs = await cards.locator('img').evaluateAll((imgs) => imgs.map((img) => new URL(img.src).pathname));
+    expect(srcs.every((src) => src.startsWith('/images/sofas/'))).toBe(true);
+  });
+}
+
+test('Shop page shows local sofa products when backend API is unavailable', async ({ page }) => {
+  await page.route(/\/api\//, (route) => route.abort('failed'));
+  await page.goto('/shop');
+  await expect(page.getByText('Unable to load the collection.')).toHaveCount(0);
+  await expect(page.getByTestId('product-card')).toHaveCount(29);
+  await expect(page.getByTestId('product-price')).toHaveCount(0);
 });

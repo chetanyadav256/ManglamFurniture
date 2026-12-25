@@ -49,6 +49,17 @@ export function getLocalProductById(id) {
   };
 }
 
+export function isUsableBackendProduct(product) {
+  return Boolean(
+    product &&
+      typeof product === 'object' &&
+      product.id != null &&
+      String(product.id).trim() &&
+      typeof product.name === 'string' &&
+      product.name.trim(),
+  );
+}
+
 export function getLocalRelatedProducts(product, limit = 4) {
   if (!product) return [];
   return localCatalogueProducts
