@@ -13,6 +13,9 @@ import usePageTitle from '../hooks/usePageTitle';
 import { getProducts } from '../services/api';
 
 const productImageFallback = '/images/living-room.webp';
+// Temporary bypass to load homepage collection directly from local sofa catalogue.
+// Set to false to re-enable the backend getProducts API call below.
+const USE_LOCAL_CATALOGUE_ONLY = true;
 
 const values = [
   {
@@ -41,9 +44,14 @@ export default function HomePage() {
   usePageTitle('Thoughtful Furniture for Everyday Living');
 
   const [attempt, setAttempt] = useState(0);
-  const [productState, setProductState] = useState({ loading: true, products: [], error: '' });
+  const [productState, setProductState] = useState(() =>
+    USE_LOCAL_CATALOGUE_ONLY
+      ? { loading: false, products: getHomepageLocalProducts(4), error: '' }
+      : { loading: true, products: [], error: '' },
+  );
 
   useEffect(() => {
+    if (USE_LOCAL_CATALOGUE_ONLY) return undefined;
     const controller = new AbortController();
     setProductState({ loading: true, products: [], error: '' });
 

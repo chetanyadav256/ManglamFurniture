@@ -6,6 +6,11 @@ import { filterCatalogueProducts, isSofaCategory, isSofaQuery } from '../data/so
 
 // Existing catalog artwork, not a fabricated product image from sample data.
 const placeholder = '/images/living-room.webp';
+// Temporary bypass to load default Shop and sofa collections directly from the local sofa
+// catalogue without backend API calls. Non-sofa categories, non-sofa searches, and
+// material/price filters continue using the backend API. Set to false to re-enable backend
+// fetching for the default /shop view.
+const USE_LOCAL_CATALOGUE_ONLY = true;
 const priceBounds = {
   'under-20000': { maxPrice: 20000 },
   '20000-50000': { minPrice: 20000, maxPrice: 50000 },
@@ -36,6 +41,7 @@ export default function useShopCatalog(filters, enabled) {
     enabled &&
     !hasBackendOnlyFilter &&
     (sofaCategorySelected ||
+      (USE_LOCAL_CATALOGUE_ONLY && !filters.category && !filters.query.trim()) ||
       (!filters.category &&
         Boolean(filters.query.trim()) &&
         (isSofaQuery(filters.query) || localFilteredSofas.length > 0)));
