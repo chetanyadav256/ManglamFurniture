@@ -8,6 +8,7 @@ import ProductCard from '../components/ProductCard';
 import SectionHeading from '../components/SectionHeading';
 import VisitBanner from '../components/VisitBanner';
 import { categories } from '../data/catalog';
+import { getHomepageLocalProducts } from '../data/localCatalogue';
 import usePageTitle from '../hooks/usePageTitle';
 import { getProducts } from '../services/api';
 
@@ -62,12 +63,12 @@ export default function HomePage() {
           })),
         });
       })
-      .catch((error) => {
+      .catch(() => {
         if (!controller.signal.aborted) {
           setProductState({
             loading: false,
-            products: [],
-            error: error.message || 'Unable to load furniture.',
+            error: '',
+            products: getHomepageLocalProducts(4),
           });
         }
       });

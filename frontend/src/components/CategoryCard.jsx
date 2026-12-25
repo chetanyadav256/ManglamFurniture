@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 export default function CategoryCard({ category, compact = false }) {
   return (
     <Link
-      to={`/shop?category=${category.id}`}
+      to={category.id === 'sofas' ? '/sofas' : `/shop?category=${category.id}`}
       className="group min-w-0"
       aria-label={`Explore ${category.name}`}
     >

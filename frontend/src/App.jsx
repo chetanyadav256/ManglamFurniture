@@ -7,6 +7,7 @@ import CollectionPage from './pages/CollectionPage';
 import ProductDetailsPage from './pages/ProductDetailsPage';
 import AboutPage from './pages/AboutPage';
 import ContactPage from './pages/ContactPage';
+import SofaCataloguePage from './pages/SofaCataloguePage';
 
 const AdminRoutes = lazy(() => import('./admin/AdminRoutes'));
 
@@ -32,6 +33,7 @@ export default function App() {
       />
       <Route element={<SiteLayout />}>
         <Route index element={<HomePage />} />
+        <Route path="sofas" element={<SofaCataloguePage />} />
         <Route path="shop" element={<CollectionPage />} />
         <Route path="search" element={<CollectionPage key="search" searchMode />} />
         <Route path="products/:productId" element={<ProductDetailsPage />} />

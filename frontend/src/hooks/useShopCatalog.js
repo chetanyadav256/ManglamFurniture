@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { getCategories, getProducts } from '../services/api';
 import { categories as categoryArtwork } from '../data/catalog';
+import { localSofaProducts } from '../data/localCatalogue';
+import { filterCatalogueProducts, isSofaCategory, isSofaQuery } from '../data/sofaCatalogue';
 
 // Existing catalog artwork, not a fabricated product image from sample data.
 const placeholder = '/images/living-room.webp';
@@ -10,10 +12,36 @@ const priceBounds = {
   'over-50000': { minPrice: 50000 },
 };
 
+function sortLocalProducts(items, sort) {
+  if (sort === 'name') return [...items].sort((a, b) => a.name.localeCompare(b.name));
+  return items;
+}
+
 export default function useShopCatalog(filters, enabled) {
   const [attempt, setAttempt] = useState(0);
   const [categoryState, setCategoryState] = useState({ loading: true, data: [], error: '' });
   const [productState, setProductState] = useState({ key: '', data: [], error: '' });
+
+  const hasBackendOnlyFilter = Boolean(filters.material || filters.price);
+  const sofaCategorySelected = isSofaCategory(filters.category);
+  const localFilteredSofas =
+    !hasBackendOnlyFilter && (!filters.category || sofaCategorySelected)
+      ? filterCatalogueProducts(localSofaProducts, {
+          productCategory: 'sofa',
+          category: sofaCategorySelected ? filters.category : 'all',
+          query: filters.query,
+        })
+      : [];
+  const useLocalSofas =
+    enabled &&
+    !hasBackendOnlyFilter &&
+    (sofaCategorySelected ||
+      (!filters.category &&
+        Boolean(filters.query.trim()) &&
+        (isSofaQuery(filters.query) || localFilteredSofas.length > 0)));
+  const canFallbackToLocal =
+    enabled && !hasBackendOnlyFilter && !filters.category && !filters.query.trim();
+
   const requestKey = JSON.stringify({
     search: filters.query,
     category: filters.category,
@@ -22,7 +50,7 @@ export default function useShopCatalog(filters, enabled) {
   });
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || useLocalSofas) return;
     const controller = new AbortController();
     setCategoryState({ loading: true, data: [], error: '' });
     getCategories({ signal: controller.signal }).then(({ categories }) => {
@@ -37,10 +65,10 @@ export default function useShopCatalog(filters, enabled) {
       if (!controller.signal.aborted) setCategoryState({ loading: false, data: [], error: error.message || 'Unable to load categories.' });
     });
     return () => controller.abort();
-  }, [enabled, attempt]);
+  }, [enabled, useLocalSofas, attempt]);
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || useLocalSofas) return;
     const controller = new AbortController();
     setProductState({ key: '', data: [], error: '' });
     // Keep the existing all-results grid: consume backend pagination rather than
@@ -70,7 +98,32 @@ export default function useShopCatalog(filters, enabled) {
       }
     }, 250);
     return () => { clearTimeout(timer); controller.abort(); };
-  }, [enabled, requestKey, attempt]);
+  }, [enabled, useLocalSofas, requestKey, attempt]);
+
+  if (useLocalSofas) {
+    return {
+      categories: categoryArtwork,
+      results: sortLocalProducts(localFilteredSofas, filters.sort),
+      loading: false,
+      error: '',
+      isLocalSofas: true,
+      retry: () => setAttempt((value) => value + 1),
+    };
+  }
+
+  const backendLoading = categoryState.loading || productState.key !== requestKey;
+  const backendError = categoryState.error || (productState.key === requestKey ? productState.error : '');
+
+  if (!backendLoading && backendError && canFallbackToLocal) {
+    return {
+      categories: categoryArtwork,
+      results: sortLocalProducts(localSofaProducts, filters.sort),
+      loading: false,
+      error: '',
+      isLocalSofas: true,
+      retry: () => setAttempt((value) => value + 1),
+    };
+  }
 
   const results = productState.data.filter((product) =>
     (!filters.material || product.material === filters.material)
@@ -81,8 +134,9 @@ export default function useShopCatalog(filters, enabled) {
   return {
     categories: categoryState.data,
     results,
-    loading: categoryState.loading || productState.key !== requestKey,
-    error: categoryState.error || (productState.key === requestKey ? productState.error : ''),
+    loading: backendLoading,
+    error: backendError,
+    isLocalSofas: false,
     retry: () => setAttempt((value) => value + 1),
   };
 }

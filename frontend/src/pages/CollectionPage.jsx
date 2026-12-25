@@ -10,6 +10,7 @@ import Modal from '../components/Modal';
 import ProductCard from '../components/ProductCard';
 import VisitBanner from '../components/VisitBanner';
 import { materials, priceOptions, sortOptions } from '../data/catalog';
+import { sofaFilters } from '../data/sofaCatalogue';
 import usePageTitle from '../hooks/usePageTitle';
 import useShopCatalog from '../hooks/useShopCatalog';
 
@@ -41,7 +42,13 @@ export default function CollectionPage({ searchMode = false }) {
 
   const shop = useShopCatalog(filters, true);
   const categories = shop.categories;
-  const selectedCategory = categories.find((category) => category.id === filters.category);
+  const activeSofaFilter = sofaFilters.find(
+    (filter) => filter.id !== 'all' && filter.id === filters.category,
+  );
+  const selectedCategory =
+    categories.find((category) => category.id === filters.category) ||
+    (activeSofaFilter ? { id: activeSofaFilter.id, name: activeSofaFilter.label } : undefined);
+  const showSofaFilters = shop.isLocalSofas;
   const loading = shop.loading;
   const error = shop.error;
   const results = loading || error ? [] : shop.results;
@@ -62,10 +69,15 @@ export default function CollectionPage({ searchMode = false }) {
   usePageTitle(pageTitle);
 
   function update(key, value, replace = false) {
-    const next = new URLSearchParams(window.location.search);
-    if (value) next.set(key, value);
-    else next.delete(key);
-    setParams(next, { replace, preventScrollReset: true });
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (value) next.set(key, value);
+        else next.delete(key);
+        return next;
+      },
+      { replace, preventScrollReset: true },
+    );
   }
 
   function clearFilters() {
@@ -189,6 +201,28 @@ export default function CollectionPage({ searchMode = false }) {
             </button>
           ))}
         </div>
+
+        {showSofaFilters && (
+          <div className="mb-7 flex flex-wrap gap-2" aria-label="Sofa category filters">
+            {sofaFilters.map((filter) => {
+              const targetValue = filter.id === 'all' ? 'sofas' : filter.id;
+              const isActive =
+                filter.id === 'all'
+                  ? !filters.category || filters.category === 'sofas'
+                  : filters.category === filter.id;
+              return (
+                <button
+                  key={filter.id}
+                  className={`chip ${isActive ? 'chip-active' : ''}`}
+                  aria-pressed={isActive}
+                  onClick={() => update('category', targetValue)}
+                >
+                  {filter.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-y border-sand py-4">
           <p role="status" className="text-xs text-bark">

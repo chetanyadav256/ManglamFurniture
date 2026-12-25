@@ -103,7 +103,7 @@ test('Loading is explicit and leaving the page cancels a delayed response', asyn
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Loading furniture…');
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Shop', exact: true }).click();
   release(); await done;
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('A piece for every story.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Furniture for every story.');
 });
 
 test('Related navigation resets gallery; related API errors do not hide main details', async ({ page }) => {

@@ -8,6 +8,7 @@ import ProductCard from '../components/ProductCard';
 import SectionHeading from '../components/SectionHeading';
 import VisitBanner from '../components/VisitBanner';
 import { formatPrice, getCategory, products } from '../data/catalog';
+import { getLocalProductById, getLocalRelatedProducts } from '../data/localCatalogue';
 import usePageTitle from '../hooks/usePageTitle';
 import useProductDetails from '../hooks/useProductDetails';
 import NotFoundPage from './NotFoundPage';
@@ -16,8 +17,9 @@ export default function ProductDetailsPage() {
   const { productId } = useParams();
 
   const preview = products.find((item) => item.id === productId);
-  const detail = useProductDetails(productId, !preview);
-  const product = preview || detail.product;
+  const localProduct = preview ? null : getLocalProductById(productId);
+  const detail = useProductDetails(productId, !preview && !localProduct);
+  const product = preview || localProduct || detail.product;
 
   usePageTitle(
     product?.name ||
@@ -28,7 +30,7 @@ export default function ProductDetailsPage() {
           : 'Product unavailable')
   );
 
-  if (!preview && detail.missing) return <NotFoundPage productMissing />;
+  if (!preview && !localProduct && detail.missing) return <NotFoundPage productMissing />;
 
   if (!product) {
     return (
@@ -57,10 +59,16 @@ export default function ProductDetailsPage() {
 
   const category = preview
     ? getCategory(product.category)
-    : {
-        name: product.category?.name || 'Furniture',
-        id: product.category?.slug || '',
-      };
+    : localProduct
+      ? {
+          name: product.categoryName || 'Sofas',
+          id: 'sofas',
+          to: '/sofas',
+        }
+      : {
+          name: product.category?.name || 'Furniture',
+          id: product.category?.slug || '',
+        };
 
   const categoryName = category?.name || 'Furniture';
 
@@ -118,7 +126,9 @@ export default function ProductDetailsPage() {
             Number(a.category === product.category)
         )
         .slice(0, 4)
-    : detail.related || [];
+    : localProduct
+      ? getLocalRelatedProducts(localProduct, 4)
+      : detail.related || [];
 
   return (
     <>
@@ -153,7 +163,7 @@ export default function ProductDetailsPage() {
         <Breadcrumbs
           items={[
             { label: 'Collection', to: '/shop' },
-            { label: categoryName, to: `/shop?category=${category.id}` },
+            { label: categoryName, to: category.to || `/shop?category=${category.id}` },
             { label: product.name },
           ]}
         />
@@ -163,7 +173,7 @@ export default function ProductDetailsPage() {
 
           <div className="lg:pt-5">
             <Link
-              to={`/shop?category=${category.id}`}
+              to={category.to || `/shop?category=${category.id}`}
               className="eyebrow inline-flex min-h-8 items-center gap-2 text-bark"
             >
               {categoryName}
@@ -172,20 +182,24 @@ export default function ProductDetailsPage() {
 
             <h1 className="page-title mt-3">{product.name}</h1>
 
-            <div className="mt-5 flex items-baseline gap-3">
-              <p className="text-2xl text-walnut">
-                {formatPrice(product.price)}
-              </p>
-              {preview && (
-                <span className="text-[10px] text-bark">
-                  Illustrative price
-                </span>
-              )}
-            </div>
+            {product.price != null && (
+              <div className="mt-5 flex items-baseline gap-3">
+                <p className="text-2xl text-walnut">
+                  {formatPrice(product.price)}
+                </p>
+                {preview && (
+                  <span className="text-[10px] text-bark">
+                    Illustrative price
+                  </span>
+                )}
+              </div>
+            )}
 
-            <p className="mt-6 text-sm leading-8 text-bark">
-              {product.description}
-            </p>
+            {product.description && (
+              <p className="mt-6 text-sm leading-8 text-bark">
+                {product.description}
+              </p>
+            )}
 
             <dl className="mt-7 grid grid-cols-2 gap-x-5 gap-y-6 border-y border-sand py-6">
               <div>

@@ -95,7 +95,7 @@ export default function Header() {
                       {categories.map((category) => (
                         <Link
                           key={category.id}
-                          to={`/shop?category=${category.id}`}
+                          to={category.id === 'sofas' ? '/sofas' : `/shop?category=${category.id}`}
                           className="flex min-h-11 items-center justify-between rounded-sm px-3 text-xs hover:bg-cream"
                         >
                           {category.name}
@@ -199,7 +199,7 @@ export default function Header() {
             {categories.map((category) => (
               <Link
                 key={category.id}
-                to={`/shop?category=${category.id}`}
+                to={category.id === 'sofas' ? '/sofas' : `/shop?category=${category.id}`}
                 className="flex min-h-11 items-center rounded-sm bg-cream px-3 text-xs"
                 onClick={() => setMenuOpen(false)}
               >
