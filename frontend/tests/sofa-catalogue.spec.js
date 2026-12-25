@@ -219,3 +219,21 @@ test('Shop page shows local sofa products when backend API is unavailable', asyn
   await expect(page.getByTestId('product-card')).toHaveCount(29);
   await expect(page.getByTestId('product-price')).toHaveCount(0);
 });
+
+test('non-sofa categories bypass backend API and show existing empty state without fake items', async ({
+  page,
+}) => {
+  const apiRequests = [];
+  await page.route(/\/api\//, (route) => {
+    apiRequests.push(route.request().url());
+    return route.abort('failed');
+  });
+  for (const slug of ['beds', 'chairs', 'tables']) {
+    await page.goto(`/shop?category=${slug}`);
+    await expect(page.getByText('0 pieces to explore')).toBeVisible();
+    await expect(page.getByText('A little room to try again.')).toBeVisible();
+    await expect(page.getByTestId('product-card')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: '3 Seater Sofas' })).toHaveCount(0);
+  }
+  expect(apiRequests).toEqual([]);
+});

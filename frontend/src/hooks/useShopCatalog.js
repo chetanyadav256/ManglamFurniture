@@ -1,15 +1,19 @@
 import { useEffect, useState } from 'react';
 import { getCategories, getProducts } from '../services/api';
 import { categories as categoryArtwork } from '../data/catalog';
-import { isUsableBackendProduct, localSofaProducts } from '../data/localCatalogue';
+import {
+  filterLocalCatalogueProducts,
+  isUsableBackendProduct,
+  localSofaProducts,
+} from '../data/localCatalogue';
 import { filterCatalogueProducts, isSofaCategory, isSofaQuery } from '../data/sofaCatalogue';
 
 // Existing catalog artwork, not a fabricated product image from sample data.
 const placeholder = '/images/living-room.webp';
-// Temporary bypass to load default Shop and sofa collections directly from the local sofa
-// catalogue without backend API calls. Non-sofa categories, non-sofa searches, and
-// material/price filters continue using the backend API. Set to false to re-enable backend
-// fetching for the default /shop view.
+// Temporary bypass to load /shop across ALL furniture categories from the local catalogue
+// registry without backend API calls (getCategories / getProducts). Categories whose local
+// catalogue has not been supplied yet render the existing empty state.
+// Set to false to re-enable the backend API fetching code below.
 const USE_LOCAL_CATALOGUE_ONLY = true;
 const priceBounds = {
   'under-20000': { maxPrice: 20000 },
@@ -37,14 +41,15 @@ export default function useShopCatalog(filters, enabled) {
           query: filters.query,
         })
       : [];
+  const useLocalAll = enabled && USE_LOCAL_CATALOGUE_ONLY;
   const useLocalSofas =
     enabled &&
     !hasBackendOnlyFilter &&
     (sofaCategorySelected ||
-      (USE_LOCAL_CATALOGUE_ONLY && !filters.category && !filters.query.trim()) ||
       (!filters.category &&
         Boolean(filters.query.trim()) &&
         (isSofaQuery(filters.query) || localFilteredSofas.length > 0)));
+  const skipBackend = useLocalAll || useLocalSofas;
   const canFallbackToLocal =
     enabled && !hasBackendOnlyFilter && !filters.category && !filters.query.trim();
 
@@ -56,7 +61,7 @@ export default function useShopCatalog(filters, enabled) {
   });
 
   useEffect(() => {
-    if (!enabled || useLocalSofas) return;
+    if (!enabled || skipBackend) return;
     const controller = new AbortController();
     setCategoryState({ loading: true, data: [], error: '' });
     getCategories({ signal: controller.signal }).then(({ categories }) => {
@@ -71,10 +76,10 @@ export default function useShopCatalog(filters, enabled) {
       if (!controller.signal.aborted) setCategoryState({ loading: false, data: [], error: error.message || 'Unable to load categories.' });
     });
     return () => controller.abort();
-  }, [enabled, useLocalSofas, attempt]);
+  }, [enabled, skipBackend, attempt]);
 
   useEffect(() => {
-    if (!enabled || useLocalSofas) return;
+    if (!enabled || skipBackend) return;
     const controller = new AbortController();
     setProductState({ key: '', data: [], error: '' });
     // Keep the existing all-results grid: consume backend pagination rather than
@@ -108,7 +113,26 @@ export default function useShopCatalog(filters, enabled) {
       }
     }, 250);
     return () => { clearTimeout(timer); controller.abort(); };
-  }, [enabled, useLocalSofas, requestKey, attempt]);
+  }, [enabled, skipBackend, requestKey, attempt]);
+
+  if (useLocalAll) {
+    const results = filterLocalCatalogueProducts(filters);
+    const showSofaFilters =
+      sofaCategorySelected ||
+      (!filters.category &&
+        !hasBackendOnlyFilter &&
+        (!filters.query.trim() ||
+          isSofaQuery(filters.query) ||
+          results.some((item) => item.product_category === 'sofa')));
+    return {
+      categories: categoryArtwork,
+      results,
+      loading: false,
+      error: '',
+      isLocalSofas: showSofaFilters,
+      retry: () => setAttempt((value) => value + 1),
+    };
+  }
 
   if (useLocalSofas) {
     return {

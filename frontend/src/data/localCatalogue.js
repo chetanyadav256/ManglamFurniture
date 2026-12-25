@@ -1,4 +1,4 @@
-import { parseSofaCatalogue } from './sofaCatalogue';
+import { filterCatalogueProducts, isSofaCategory, parseSofaCatalogue } from './sofaCatalogue';
 import sofaCsv from './sofa-products.csv?raw';
 
 export const localSofaProducts = parseSofaCatalogue(sofaCsv).map((product) => ({
@@ -6,12 +6,85 @@ export const localSofaProducts = parseSofaCatalogue(sofaCsv).map((product) => ({
   isSample: false,
 }));
 
-// Registry structured so additional local furniture categories can be added later.
+// Registry structured so additional local furniture categories and manually supplied
+// image catalogues can be added later without changing Homepage or Shop logic.
+// Empty arrays represent categories whose local catalogue has not been supplied yet.
 export const localCatalogueByCategory = {
   sofa: localSofaProducts,
+  bed: [],
+  dining: [],
+  chair: [],
+  table: [],
+  storage: [],
+  'home-office': [],
+};
+
+// Maps Shop/URL category slugs to their key in localCatalogueByCategory.
+export const localCategoryKeyBySlug = {
+  sofas: 'sofa',
+  beds: 'bed',
+  dining: 'dining',
+  chairs: 'chair',
+  tables: 'table',
+  storage: 'storage',
+  'home-office': 'home-office',
 };
 
 export const localCatalogueProducts = Object.values(localCatalogueByCategory).flat();
+
+const priceRanges = {
+  'under-20000': (price) => price < 20000,
+  '20000-50000': (price) => price >= 20000 && price <= 50000,
+  'over-50000': (price) => price > 50000,
+};
+
+export function filterLocalCatalogueProducts({
+  category = '',
+  query = '',
+  material = '',
+  price = '',
+  sort = 'featured',
+} = {}) {
+  const sofaCategorySelected = isSofaCategory(category);
+  const categoryKey = sofaCategorySelected ? 'sofa' : localCategoryKeyBySlug[category];
+  const entries = !category
+    ? Object.entries(localCatalogueByCategory)
+    : categoryKey
+      ? [[categoryKey, localCatalogueByCategory[categoryKey] || []]]
+      : [];
+
+  let results = entries.flatMap(([key, products]) =>
+    filterCatalogueProducts(products, {
+      productCategory: key,
+      category: sofaCategorySelected ? category : 'all',
+      query,
+    }),
+  );
+
+  if (material) {
+    const targetMaterial = material.toLocaleLowerCase();
+    results = results.filter(
+      (product) => (product.material || '').toLocaleLowerCase() === targetMaterial,
+    );
+  }
+
+  if (price && priceRanges[price]) {
+    results = results.filter(
+      (product) => typeof product.price === 'number' && priceRanges[price](product.price),
+    );
+  }
+
+  if (sort === 'name') {
+    return [...results].sort((a, b) => a.name.localeCompare(b.name));
+  }
+  if (sort === 'price-asc') {
+    return [...results].sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
+  }
+  if (sort === 'price-desc') {
+    return [...results].sort((a, b) => (b.price ?? -Infinity) - (a.price ?? -Infinity));
+  }
+  return results;
+}
 
 export function getHomepageLocalProducts(limit = 4) {
   const byType = new Map();
